@@ -1,0 +1,2077 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chúc Mừng Sinh Nhật Thảo 01/12 🎂✨</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=JetBrains+Mono:wght@400;500;600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Cài đặt cơ bản & Typography */
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: radial-gradient(circle at 50% 25%, #1d0b33 0%, #0e061c 55%, #070311 100%);
+            color: #ffffff;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+        }
+        .font-script {
+            font-family: 'Dancing Script', cursive;
+        }
+        .font-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Quản lý các màn cảnh (Scenes) */
+        .scene {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.85s cubic-bezier(0.4, 0, 0.2, 1), transform 0.85s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: scale(0.97);
+            z-index: 10;
+        }
+        .scene.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: scale(1);
+            z-index: 20;
+        }
+
+        /* Glassmorphism hồng đào - vàng kim */
+        .glass-panel {
+            background: rgba(20, 10, 38, 0.68);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 183, 197, 0.25);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8), 0 0 25px rgba(244, 114, 182, 0.12);
+        }
+
+        /* ================= CẢNH 1: CODE EDITOR & LỊCH RƠI ================= */
+        .code-window {
+            background: rgba(13, 17, 23, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 183, 197, 0.24);
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.78);
+        }
+        .code-cursor {
+            display: inline-block;
+            width: 8px;
+            height: 1.1em;
+            background-color: #f472b6;
+            vertical-align: middle;
+            animation: blink 0.7s infinite;
+        }
+        @keyframes blink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+
+        /* Quyển lịch 3D */
+        .calendar-wrapper {
+            perspective: 1200px;
+            position: relative;
+        }
+        .calendar-body {
+            width: 215px;
+            height: 245px;
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6), 0 0 30px rgba(244, 114, 182, 0.22);
+            position: relative;
+            overflow: visible;
+            color: #1e293b;
+        }
+        @media (min-width: 640px) {
+            .calendar-body {
+                width: 255px;
+                height: 285px;
+            }
+        }
+        .calendar-header {
+            height: 66px;
+            background: linear-gradient(135deg, #ec4899, #be185d);
+            border-radius: 20px 20px 0 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            position: relative;
+            z-index: 5;
+            box-shadow: 0 4px 10px rgba(190, 24, 93, 0.3);
+        }
+        .calendar-rings {
+            position: absolute;
+            top: -12px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-around;
+            padding: 0 36px;
+            z-index: 10;
+        }
+        .ring {
+            width: 14px;
+            height: 26px;
+            background: linear-gradient(to right, #94a3b8, #f8fafc, #64748b);
+            border-radius: 8px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.4);
+        }
+
+        /* Tờ lịch rơi */
+        .falling-sheet {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.35);
+            transform-origin: top center;
+            z-index: 15;
+            pointer-events: none;
+            animation: tearAndFall 1.15s cubic-bezier(0.32, 0.08, 0.45, 0.98) forwards;
+        }
+        @keyframes tearAndFall {
+            0% {
+                transform: rotateX(0deg) translateY(0) translateX(0) rotateZ(0deg);
+                opacity: 1;
+            }
+            28% {
+                transform: rotateX(-55deg) translateY(15px) translateX(10px) rotateZ(4deg);
+                opacity: 1;
+            }
+            100% {
+                transform: rotateX(-130deg) translateY(520px) translateX(130px) rotateZ(38deg);
+                opacity: 0;
+            }
+        }
+
+        .special-date-glow {
+            animation: dateCelebrate 1.2s ease-out forwards;
+        }
+        @keyframes dateCelebrate {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.12); box-shadow: 0 0 60px rgba(236, 72, 153, 0.9), 0 0 100px rgba(250, 204, 21, 0.6); }
+            100% { transform: scale(1.05); box-shadow: 0 0 40px rgba(236, 72, 153, 0.75); }
+        }
+
+        /* ================= CẢNH 2: PROFILE NHÂN VẬT & QUÉT LASER ================= */
+        .laser-line {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #f472b6, #fde047, #f472b6, transparent);
+            box-shadow: 0 0 18px #f472b6, 0 0 30px #fde047;
+            top: 0;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 30;
+        }
+        .laser-scanning .laser-line {
+            opacity: 1;
+            animation: laserSweep 1.8s ease-in-out infinite;
+        }
+        @keyframes laserSweep {
+            0% { top: 4%; }
+            50% { top: 94%; }
+            100% { top: 4%; }
+        }
+
+        .badge-card {
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .badge-card.unlocked {
+            background: linear-gradient(135deg, rgba(236, 72, 153, 0.25), rgba(245, 158, 11, 0.2));
+            border-color: rgba(253, 224, 71, 0.65);
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 10px 25px rgba(236, 72, 153, 0.3);
+        }
+
+        /* ================= CẢNH 3: 3 VIÊN NGỌC / NGỌN NẾN ƯỚC NGUYỆN ================= */
+        @keyframes orbFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .wish-orb {
+            animation: orbFloat 3s ease-in-out infinite;
+            transition: all 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+            cursor: pointer;
+        }
+        .wish-orb:nth-child(2) { animation-delay: 0.5s; }
+        .wish-orb:nth-child(3) { animation-delay: 1s; }
+        .wish-orb.lit {
+            background: linear-gradient(145deg, rgba(244, 63, 94, 0.38), rgba(251, 191, 36, 0.28));
+            border-color: #fde047;
+            box-shadow: 0 0 35px rgba(253, 224, 71, 0.55), inset 0 0 20px rgba(244, 114, 182, 0.4);
+            transform: scale(1.04);
+        }
+
+        /* ================= CẢNH 5: HỘP QUÀ RUNG LẮC ================= */
+        @keyframes giftWobble {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            15% { transform: rotate(-7deg) scale(1.06); }
+            30% { transform: rotate(7deg) scale(1.06); }
+            45% { transform: rotate(-5deg) scale(1.04); }
+            60% { transform: rotate(5deg) scale(1.04); }
+            75% { transform: rotate(0deg) scale(1); }
+        }
+        .gift-wobble {
+            animation: giftWobble 2s infinite ease-in-out;
+            cursor: pointer;
+        }
+        .gift-wobble:hover {
+            transform: scale(1.12);
+        }
+
+        /* ================= CẢNH 6 & 7: BÓ HOA, BỨC THƯ & THẺ MAY MẮN NV1 ================= */
+        @keyframes floatBouquet {
+            0%, 100% { transform: translateY(0px) rotate(-1deg); }
+            50% { transform: translateY(-10px) rotate(1.5deg); }
+        }
+        .bouquet-float {
+            animation: floatBouquet 4s ease-in-out infinite;
+        }
+
+        @keyframes pulseEnvelope {
+            0%, 100% { transform: scale(1) rotate(-3deg); box-shadow: 0 10px 25px rgba(244, 63, 94, 0.5); }
+            50% { transform: scale(1.08) rotate(2deg); box-shadow: 0 15px 35px rgba(250, 204, 21, 0.8); }
+        }
+        .envelope-badge {
+            animation: pulseEnvelope 1.8s infinite ease-in-out;
+            cursor: pointer;
+        }
+
+        .letter-paper {
+            background: linear-gradient(180deg, #fffdf9 0%, #fef3c7 100%);
+            color: #1e293b;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.7), inset 0 0 30px rgba(251, 191, 36, 0.25);
+            border: 2px solid #f59e0b;
+        }
+
+        /* Thẻ may mắn đỗ NV1 ánh kim */
+        .lucky-ticket {
+            background: linear-gradient(135deg, #2a0e3d 0%, #581c4f 45%, #831843 100%);
+            border: 2px solid #fde047;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), 0 0 35px rgba(253, 224, 71, 0.45);
+            position: relative;
+            overflow: hidden;
+        }
+        .lucky-ticket::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -60%;
+            width: 40%;
+            height: 200%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+            transform: rotate(25deg);
+            animation: ticketShimmer 3.2s infinite;
+        }
+        @keyframes ticketShimmer {
+            0% { left: -60%; }
+            100% { left: 140%; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- CANVAS HIỆU ỨNG XUYÊN SUỐT TOÀN TRANG: HOA ĐÀO RƠI 5 CÁNH XOAY 3D & PHÁO HOA ĐA TẦNG -->
+    <canvas id="ambientCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-[5]"></canvas>
+
+    <!-- THANH ĐIỀU KHIỂN GÓC PHẢI TRÊN (ÂM THANH & XEM LẠI) -->
+    <div class="fixed top-3 right-3 sm:top-4 sm:right-4 z-50 flex items-center gap-2">
+        <button id="audioToggleBtn" class="glass-panel px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full text-xs sm:text-sm font-semibold text-pink-200 hover:bg-white/15 transition flex items-center gap-1.5">
+            <span id="audioIcon">🔇</span>
+            <span id="audioLabel" class="hidden sm:inline">Âm thanh</span>
+        </button>
+    </div>
+
+    <!-- CHỈ BÁO CHƯƠNG / THANH TIẾN TRÌNH HÀNH TRÌNH Ở GÓC DƯỚI -->
+    <div id="chapterIndicatorBar" class="hidden fixed bottom-3 left-3 sm:bottom-4 sm:left-4 z-50 glass-panel px-3.5 py-2 rounded-full flex items-center gap-2.5 text-xs">
+        <span id="chapterBadge" class="px-2 py-0.5 rounded-full bg-pink-500/30 text-pink-200 font-bold">Chương 1/8</span>
+        <span id="chapterTitle" class="text-slate-200 font-semibold hidden sm:inline">Biên dịch thời gian</span>
+        <div class="flex items-center gap-1 ml-1" id="chapterDots">
+            <!-- 8 chấm tiến trình được render bằng JS -->
+        </div>
+    </div>
+
+    <!-- NÚT XEM LẠI Ở GÓC DƯỚI PHẢI -->
+    <div class="fixed bottom-3 right-3 sm:bottom-4 sm:right-4 z-50">
+        <button id="replayBtn" class="hidden glass-panel px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold text-amber-200 hover:bg-white/15 transition flex items-center gap-1.5 shadow-lg">
+            <span>Xem lại từ đầu ↺</span>
+        </button>
+    </div>
+
+    <!-- =====================================================================
+         CẢNH 0: MÀN HÌNH MỞ ĐẦU (INTRO)
+    ====================================================================== -->
+    <section id="scene0" class="scene active flex-col text-center px-4">
+        <div class="max-w-lg mx-auto glass-panel rounded-3xl p-7 sm:p-10 relative overflow-hidden">
+            <div class="absolute -top-16 -left-16 w-44 h-44 bg-pink-500/25 rounded-full blur-3xl"></div>
+            <div class="absolute -bottom-16 -right-16 w-44 h-44 bg-amber-500/25 rounded-full blur-3xl"></div>
+            
+            <div class="inline-block px-4 py-1 rounded-full bg-pink-500/20 border border-pink-400/35 text-pink-200 text-xs font-bold tracking-widest uppercase mb-4">
+                🌸 Hành Trình Điện Ảnh 8 Chương 🌸
+            </div>
+            <h1 class="font-script text-5xl sm:text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-pink-200 via-rose-300 to-amber-200 mb-4 leading-tight">
+                Dành Tặng Thảo
+            </h1>
+            <p class="text-slate-200 text-sm sm:text-base mb-8 leading-relaxed">
+                Giữa bầu trời hoa đào 5 cánh rơi và những chùm pháo hoa rực rỡ, có một hành trình đặc biệt gồm nhiều chặng bất ngờ đang chờ cậu khám phá...
+            </p>
+            <button id="startStoryBtn" class="px-6 sm:px-8 py-4 rounded-full bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 hover:from-pink-400 hover:to-amber-400 text-white font-bold text-sm sm:text-base shadow-lg shadow-pink-500/45 transform transition active:scale-95 flex items-center gap-2 mx-auto animate-pulse">
+                <span>Mở khóa bí mật ngày 01/12 dành cho Thảo ✨</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         CẢNH 1: GÕ CODE & LỊCH LẬT RƠI TỪNG TỜ (01/11 -> 01/12)
+    ====================================================================== -->
+    <section id="scene1" class="scene px-4 sm:px-8 py-14">
+        <div class="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+            
+            <!-- BÊN TRÁI: TERMINAL CODE -->
+            <div class="lg:col-span-7 code-window rounded-2xl overflow-hidden flex flex-col h-[280px] sm:h-[370px]">
+                <div class="bg-[#161b22] px-4 py-2.5 border-b border-[#30363d] flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                        <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                        <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                        <span class="ml-2 text-xs font-code text-slate-400">compile_birthday_thao_0112.js</span>
+                    </div>
+                    <span id="codeProgressBadge" class="text-[11px] font-code text-pink-400 bg-pink-500/15 px-2.5 py-0.5 rounded font-semibold">0%</span>
+                </div>
+                <div id="codeScrollBox" class="p-4 sm:p-6 font-code text-xs sm:text-sm leading-relaxed overflow-y-auto flex-1 text-slate-200">
+                    <pre id="codeOutput" class="whitespace-pre-wrap break-words inline"></pre><span class="code-cursor"></span>
+                </div>
+            </div>
+
+            <!-- BÊN PHẢI: QUYỂN LỊCH BÀN 3D XÉ RƠI TỪNG TỜ -->
+            <div class="lg:col-span-5 flex flex-col items-center justify-center">
+                <div class="text-xs sm:text-sm uppercase tracking-widest text-pink-300 font-bold mb-5">
+                    🌸 Đếm ngược tới ngày 01/12
+                </div>
+
+                <div class="calendar-wrapper">
+                    <div class="calendar-rings">
+                        <div class="ring"></div>
+                        <div class="ring"></div>
+                        <div class="ring"></div>
+                    </div>
+
+                    <div id="calendarCard" class="calendar-body flex flex-col">
+                        <div id="calHeader" class="calendar-header">
+                            <span id="calMonth" class="text-lg sm:text-xl font-bold tracking-wider uppercase">THÁNG 11</span>
+                            <span class="text-[11px] opacity-85 font-semibold">2026</span>
+                        </div>
+                        <div class="flex-1 flex flex-col items-center justify-center p-4 relative">
+                            <span id="calDay" class="text-7xl sm:text-8xl font-bold text-slate-800 leading-none tracking-tight">01</span>
+                            <span id="calLabel" class="mt-3 text-xs sm:text-sm font-bold text-slate-400 uppercase tracking-widest text-center">Ngày thường</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         CẢNH 2: TRẠM KÝ ỨC & HỒ SƠ NHÂN VẬT ĐẶC BIỆT (PROFILE THẢO 01/12)
+    ====================================================================== -->
+    <section id="scene2" class="scene px-4 py-12 overflow-y-auto">
+        <div id="profileContainer" class="w-full max-w-3xl mx-auto glass-panel rounded-3xl p-6 sm:p-8 relative overflow-hidden my-auto border border-pink-300/35">
+            <!-- Tia quét laser hồng lấp lánh -->
+            <div class="laser-line"></div>
+
+            <!-- Dòng thông báo hệ thống -->
+            <div class="text-center mb-5">
+                <span class="inline-block px-3.5 py-1 rounded-full bg-amber-500/20 border border-amber-300/40 text-amber-200 text-xs font-bold tracking-wider uppercase mb-2">
+                    ✨ Đã đến ngày 01/12! Hồ Sơ Nhân Vật Đặc Biệt ✨
+                </span>
+                <h2 class="font-script text-4xl sm:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-pink-200 via-rose-300 to-amber-200">
+                    Profile: Thảo (01/12)
+                </h2>
+            </div>
+
+            <!-- Thẻ thông tin nhân vật -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-6 items-center bg-white/5 rounded-2xl p-4 sm:p-5 border border-pink-300/20 mb-5">
+                <!-- Avatar nghệ thuật SVG Hoa Đào & Vương Miện -->
+                <div class="sm:col-span-4 flex flex-col items-center justify-center">
+                    <div class="relative w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-gradient-to-tr from-pink-500 via-rose-400 to-amber-300 p-1 shadow-lg shadow-pink-500/35">
+                        <div class="w-full h-full rounded-full bg-[#1a0b2e] flex flex-col items-center justify-center relative overflow-hidden">
+                            <span class="text-4xl sm:text-5xl">👑</span>
+                            <span class="font-script text-xl sm:text-2xl font-bold text-pink-200 mt-0.5">Thảo</span>
+                        </div>
+                    </div>
+                    <span class="mt-2.5 px-3 py-0.5 rounded-full bg-rose-500/25 border border-rose-400/40 text-rose-200 text-[11px] font-bold">
+                        LV. TUỔI MỚI RỰC RỠ
+                    </span>
+                </div>
+
+                <!-- Bảng chỉ số nhân vật -->
+                <div class="sm:col-span-8 space-y-2.5 text-xs sm:text-sm">
+                    <div class="flex justify-between items-center border-b border-white/10 pb-1.5">
+                        <span class="text-pink-200/80 font-semibold">Tên nhân vật:</span>
+                        <span class="font-bold text-white text-sm sm:text-base">Thảo 🌸</span>
+                    </div>
+                    <div class="flex justify-between items-center border-b border-white/10 pb-1.5">
+                        <span class="text-pink-200/80 font-semibold">Ngày sinh nhật:</span>
+                        <span class="font-bold text-amber-300">01 / 12</span>
+                    </div>
+                    <div class="flex justify-between items-center border-b border-white/10 pb-1.5 gap-2">
+                        <span class="text-pink-200/80 font-semibold shrink-0">Danh hiệu:</span>
+                        <span class="font-bold text-rose-300 text-right">"Chiến thần chinh phục Nguyện Vọng 1"</span>
+                    </div>
+                    <div class="flex justify-between items-center border-b border-white/10 pb-1.5">
+                        <span class="text-pink-200/80 font-semibold">Chỉ số may mắn:</span>
+                        <span class="font-bold text-emerald-300">999% (Max Luck 🍀)</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-pink-200/80 font-semibold">Năng lượng tích cực:</span>
+                        <span class="font-bold text-amber-200">Vô cực ∞ ✨</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3 Huy hiệu bị khóa -> Mở khóa sau khi quét laser -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+                <div id="badge1" class="badge-card rounded-2xl p-3.5 bg-white/5 border border-white/15 text-center">
+                    <div id="badgeIcon1" class="text-2xl mb-1">🔒</div>
+                    <div class="text-xs font-bold text-pink-200">Huy hiệu 1</div>
+                    <div id="badgeText1" class="text-xs sm:text-sm font-bold text-slate-400 mt-0.5">Chưa quét dữ liệu</div>
+                </div>
+                <div id="badge2" class="badge-card rounded-2xl p-3.5 bg-white/5 border border-white/15 text-center">
+                    <div id="badgeIcon2" class="text-2xl mb-1">🔒</div>
+                    <div class="text-xs font-bold text-pink-200">Huy hiệu 2</div>
+                    <div id="badgeText2" class="text-xs sm:text-sm font-bold text-slate-400 mt-0.5">Chưa quét dữ liệu</div>
+                </div>
+                <div id="badge3" class="badge-card rounded-2xl p-3.5 bg-white/5 border border-white/15 text-center">
+                    <div id="badgeIcon3" class="text-2xl mb-1">🔒</div>
+                    <div class="text-xs font-bold text-pink-200">Huy hiệu 3</div>
+                    <div id="badgeText3" class="text-xs sm:text-sm font-bold text-slate-400 mt-0.5">Chưa quét dữ liệu</div>
+                </div>
+            </div>
+
+            <!-- Khu vực nút tương tác quét năng lượng & tiếp tục -->
+            <div class="flex flex-col items-center justify-center gap-3">
+                <button id="scanAuraBtn" class="px-6 py-3.5 rounded-full bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 hover:from-pink-400 hover:to-amber-400 text-white font-bold text-xs sm:text-sm shadow-lg shadow-pink-500/40 transition active:scale-95 flex items-center gap-2">
+                    <span>Quét Năng Lượng & Nhận Hào Quang Sinh Nhật ✨</span>
+                </button>
+
+                <button id="toScene3Btn" class="hidden px-7 py-3.5 rounded-full bg-gradient-to-r from-amber-400 to-rose-500 text-slate-950 font-extrabold text-xs sm:text-sm shadow-xl shadow-amber-500/35 hover:scale-105 transition flex items-center gap-2">
+                    <span>Tiếp tục hành trình bất ngờ &gt;&gt;</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         CẢNH 3: THỬ THÁCH NHỎ - THẮP SÁNG 3 VIÊN NGỌC ƯỚC NGUYỆN
+    ====================================================================== -->
+    <section id="scene3" class="scene px-4 py-12 overflow-y-auto">
+        <div class="w-full max-w-3xl mx-auto glass-panel rounded-3xl p-6 sm:p-9 text-center my-auto border border-amber-300/30">
+            <div class="inline-block px-4 py-1 rounded-full bg-pink-500/20 border border-pink-400/35 text-pink-200 text-xs font-bold uppercase tracking-widest mb-3">
+                🏹 Nghi thức nạp năng lượng cây cung ánh sáng
+            </div>
+            <h2 class="font-script text-4xl sm:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-pink-200 to-rose-300 mb-3">
+                Thắp Sáng 3 Viên Ngọc Ước Nguyện
+            </h2>
+            <p class="text-slate-200 text-xs sm:text-sm max-w-lg mx-auto mb-7">
+                Chạm lần lượt vào cả 3 viên ngọc ánh sáng bên dưới để kích hoạt pháo hoa và nạp đầy sức mạnh cho mũi tên trái tim nhé!
+            </p>
+
+            <!-- 3 Viên ngọc ước nguyện tương tác -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 mb-7">
+                <div data-orb="0" class="wish-orb glass-panel rounded-2xl p-5 border border-pink-300/25 flex flex-col items-center">
+                    <div class="orb-icon w-16 h-16 rounded-full bg-pink-500/20 border-2 border-pink-300/40 flex items-center justify-center text-3xl mb-3 shadow-inner transition-all">
+                        🕯️
+                    </div>
+                    <span class="text-xs font-bold text-amber-300 uppercase tracking-wider mb-1">Điều ước 1</span>
+                    <span class="text-sm sm:text-base font-bold text-white">Tuổi mới rực rỡ</span>
+                    <span class="orb-status mt-2 text-[11px] font-semibold text-pink-300">Chạm để thắp sáng ✨</span>
+                </div>
+
+                <div data-orb="1" class="wish-orb glass-panel rounded-2xl p-5 border border-pink-300/25 flex flex-col items-center">
+                    <div class="orb-icon w-16 h-16 rounded-full bg-rose-500/20 border-2 border-rose-300/40 flex items-center justify-center text-3xl mb-3 shadow-inner transition-all">
+                        🕯️
+                    </div>
+                    <span class="text-xs font-bold text-amber-300 uppercase tracking-wider mb-1">Điều ước 2</span>
+                    <span class="text-sm sm:text-base font-bold text-white">Mọi điều như ý</span>
+                    <span class="orb-status mt-2 text-[11px] font-semibold text-pink-300">Chạm để thắp sáng ✨</span>
+                </div>
+
+                <div data-orb="2" class="wish-orb glass-panel rounded-2xl p-5 border border-pink-300/25 flex flex-col items-center">
+                    <div class="orb-icon w-16 h-16 rounded-full bg-amber-500/20 border-2 border-amber-300/40 flex items-center justify-center text-3xl mb-3 shadow-inner transition-all">
+                        🕯️
+                    </div>
+                    <span class="text-xs font-bold text-amber-300 uppercase tracking-wider mb-1">Điều ước 3</span>
+                    <span class="text-sm sm:text-base font-bold text-white">Đỗ Nguyện Vọng 1</span>
+                    <span class="orb-status mt-2 text-[11px] font-semibold text-pink-300">Chạm để thắp sáng ✨</span>
+                </div>
+            </div>
+
+            <!-- Thanh nạp năng lượng cây cung ánh sáng -->
+            <div class="max-w-md mx-auto">
+                <div class="flex justify-between text-xs font-bold text-amber-200 mb-1.5">
+                    <span>Năng lượng cung ánh sáng:</span>
+                    <span id="bowChargeLabel">0% (0/3 viên ngọc)</span>
+                </div>
+                <div class="w-full h-3 bg-white/10 rounded-full overflow-hidden border border-white/15 p-0.5">
+                    <div id="bowChargeBar" class="h-full rounded-full bg-gradient-to-r from-pink-500 via-rose-400 to-amber-300 w-0 transition-all duration-500"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         CẢNH 4: CUNG THỦ BẮN MŨI TÊN ÁNH SÁNG & TRÁI TIM NỔ TUNG
+    ====================================================================== -->
+    <section id="scene4" class="scene">
+        <canvas id="archeryCanvas" class="absolute inset-0 w-full h-full"></canvas>
+
+        <!-- Lời chúc mừng sinh nhật Thảo bung ra từ tâm vụ nổ -->
+        <div id="birthdayWishCard" class="relative z-30 max-w-2xl mx-4 glass-panel rounded-3xl p-7 sm:p-10 text-center opacity-0 scale-75 pointer-events-none transition-all duration-1000 border-2 border-amber-300/55">
+            <div class="inline-block px-4 py-1 rounded-full bg-gradient-to-r from-pink-500/35 to-amber-500/35 text-amber-200 text-xs sm:text-sm font-bold mb-3">
+                🎂 HAPPY BIRTHDAY 01/12 🎂
+            </div>
+            <h2 class="font-script text-4xl sm:text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-yellow-200 via-pink-300 to-rose-300 mb-4 drop-shadow">
+                CHÚC MỪNG SINH NHẬT THẢO (01/12)! 🎂🎉
+            </h2>
+            <p class="text-slate-100 text-base sm:text-xl leading-relaxed font-semibold mb-6">
+                Chúc tuổi mới luôn xinh đẹp, rạng rỡ, vui vẻ hết nấc và bùng nổ hết mình! ✨💖
+            </p>
+            <!-- Thanh đếm ngược đúng 5 giây chuyển sang Cảnh 5 -->
+            <div class="w-56 h-1.5 bg-white/15 rounded-full mx-auto overflow-hidden">
+                <div id="wishTimerBar" class="h-full bg-gradient-to-r from-pink-400 to-amber-300 w-0"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         CẢNH 5: CÚ TWIST "SORRY NGẠI KO SANG ĐC" & HỘP QUÀ 3D
+    ====================================================================== -->
+    <section id="scene5" class="scene flex-col text-center px-4">
+        <div class="max-w-xl mx-auto flex flex-col items-center">
+            <div class="glass-panel px-6 py-5 rounded-2xl mb-9 border border-pink-300/35">
+                <p id="apologyText" class="text-2xl sm:text-3xl font-bold text-pink-200 tracking-wide min-h-[2.4rem]"></p>
+                <p id="apologySubText" class="text-sm sm:text-base text-amber-200 font-medium mt-2 opacity-0 transition-opacity duration-700">
+                    Nhưng quà từ xa vẫn ship hỏa tốc tới tận tay nhé!
+                </p>
+            </div>
+
+            <div id="giftBoxWrapper" class="opacity-0 scale-75 transition-all duration-700 flex flex-col items-center">
+                <div id="secretGiftBox" class="gift-wobble relative w-44 h-44 sm:w-52 sm:h-52 flex items-center justify-center mb-5">
+                    <div class="absolute inset-0 bg-rose-500/30 rounded-full blur-2xl"></div>
+                    <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-2xl">
+                        <rect x="35" y="82" width="130" height="98" rx="14" fill="url(#giftBoxGrad)" />
+                        <rect x="88" y="82" width="24" height="98" fill="#fde047" />
+                        <rect x="26" y="56" width="148" height="30" rx="9" fill="url(#giftLidGrad)" />
+                        <rect x="88" y="56" width="24" height="30" fill="#facc15" />
+                        <path d="M100 56 C68 18, 36 46, 88 56 Z" fill="#fde047" />
+                        <path d="M100 56 C132 18, 164 46, 112 56 Z" fill="#fde047" />
+                        <circle cx="100" cy="54" r="10" fill="#eab308" />
+                        <defs>
+                            <linearGradient id="giftBoxGrad" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#f43f5e" />
+                                <stop offset="100%" stop-color="#9333ea" />
+                            </linearGradient>
+                            <linearGradient id="giftLidGrad" x1="0" y1="0" x2="1" y2="0">
+                                <stop offset="0%" stop-color="#fb7185" />
+                                <stop offset="100%" stop-color="#a855f7" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <span class="px-5 py-2.5 rounded-full bg-white/15 border border-amber-300/40 text-amber-200 text-sm font-bold animate-bounce shadow-lg">
+                    Bấm vào hộp quà để mở nhé 🎁
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         CẢNH 6: MỞ HỘP QUÀ -> BÓ HOA HỒNG & HOA ĐÀO RỰC RỠ + PHONG BÌ KẸP TRONG
+    ====================================================================== -->
+    <section id="scene6" class="scene flex-col text-center px-4 py-10">
+        <div class="max-w-lg mx-auto flex flex-col items-center">
+            <div class="inline-block px-4 py-1 rounded-full bg-pink-500/25 border border-pink-300/40 text-pink-200 text-xs font-bold uppercase tracking-widest mb-3">
+                💐 Bất ngờ từ trong hộp quà 💐
+            </div>
+            <h2 class="font-script text-4xl sm:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-pink-200 via-rose-300 to-amber-200 mb-2">
+                Bó Hoa Tươi Thắm Tặng Thảo
+            </h2>
+            <p class="text-slate-200 text-xs sm:text-sm mb-4">
+                Có một chiếc phong bì nhỏ được kẹp khéo léo ngay giữa bó hoa này...
+            </p>
+
+            <!-- Bó hoa hồng & hoa đào chi tiết kèm phong bì kẹp giữa -->
+            <div class="bouquet-float relative w-72 h-80 sm:w-80 sm:h-[350px] flex items-center justify-center">
+                <div class="absolute inset-4 bg-pink-500/30 rounded-full blur-3xl"></div>
+                <svg viewBox="0 0 300 340" class="w-full h-full drop-shadow-2xl">
+                    <!-- Giấy gói lụa lớp sau -->
+                    <polygon points="150,320 42,125 150,75 258,125" fill="#fbcfe8" opacity="0.94" />
+                    <polygon points="150,320 62,142 150,92 238,142" fill="#f472b6" opacity="0.9" />
+                    
+                    <!-- Lá xanh trang trí -->
+                    <ellipse cx="92" cy="118" rx="28" ry="12" transform="rotate(-35 92 118)" fill="#10b981" />
+                    <ellipse cx="208" cy="118" rx="28" ry="12" transform="rotate(35 208 118)" fill="#059669" />
+                    <ellipse cx="150" cy="82" rx="14" ry="26" fill="#34d399" />
+
+                    <!-- Bông Hoa Đào 5 cánh lớn ở trung tâm -->
+                    <g transform="translate(150, 112)">
+                        <circle cx="0" cy="-19" r="16" fill="#ffb7c5" />
+                        <circle cx="18" cy="-6" r="16" fill="#ff8da1" />
+                        <circle cx="11" cy="16" r="16" fill="#ffb7c5" />
+                        <circle cx="-11" cy="16" r="16" fill="#ff8da1" />
+                        <circle cx="-18" cy="-6" r="16" fill="#ffb7c5" />
+                        <circle r="8.5" fill="#be185d" />
+                        <circle cx="-3" cy="-3" r="2.2" fill="#fde047" />
+                        <circle cx="3" cy="-2" r="2.2" fill="#fde047" />
+                        <circle cx="0" cy="4" r="2.2" fill="#fde047" />
+                    </g>
+
+                    <!-- Hoa Hồng Phấn bên trái -->
+                    <g transform="translate(102, 144)">
+                        <circle r="27" fill="#f43f5e" />
+                        <circle r="20" fill="#fb7185" />
+                        <circle r="13" fill="#fda4af" />
+                        <path d="M-8,-4 Q0,-12 8,-4 Q4,8 -6,4 Z" fill="#ffe4e6" opacity="0.75" />
+                    </g>
+
+                    <!-- Hoa Hồng Đào bên phải -->
+                    <g transform="translate(198, 144)">
+                        <circle r="27" fill="#ec4899" />
+                        <circle r="20" fill="#f472b6" />
+                        <circle r="13" fill="#fbcfe8" />
+                        <path d="M-8,-4 Q0,-12 8,-4 Q4,8 -6,4 Z" fill="#fff1f2" opacity="0.75" />
+                    </g>
+
+                    <!-- Hoa Đào & Hồng nhỏ phía dưới -->
+                    <g transform="translate(128, 176)">
+                        <circle r="21" fill="#ff8da1" />
+                        <circle r="11" fill="#ffe4e6" />
+                    </g>
+                    <g transform="translate(174, 176)">
+                        <circle r="21" fill="#f472b6" />
+                        <circle r="11" fill="#fce7f3" />
+                    </g>
+
+                    <!-- Hoa Baby trắng điểm xuyết -->
+                    <circle cx="84" cy="112" r="5" fill="#ffffff" />
+                    <circle cx="77" cy="126" r="4" fill="#ffffff" />
+                    <circle cx="216" cy="112" r="5" fill="#ffffff" />
+                    <circle cx="223" cy="126" r="4" fill="#ffffff" />
+                    <circle cx="150" cy="150" r="5" fill="#ffffff" />
+                    <circle cx="116" cy="108" r="4" fill="#ffffff" />
+                    <circle cx="184" cy="108" r="4" fill="#ffffff" />
+
+                    <!-- Giấy gói lớp trước ôm bó hoa -->
+                    <polygon points="150,325 75,180 150,205 225,180" fill="#fdf2f8" />
+                    <polygon points="150,325 90,190 150,212 210,190" fill="#fce7f3" />
+
+                    <!-- Nơ ruy băng buộc bó hoa -->
+                    <path d="M150 235 C115 215, 100 245, 145 242 Z" fill="#e11d48" />
+                    <path d="M150 235 C185 215, 200 245, 155 242 Z" fill="#e11d48" />
+                    <path d="M146 240 L125 290 L138 286 L150 245 Z" fill="#be123c" />
+                    <path d="M154 240 L175 290 L162 286 L150 245 Z" fill="#be123c" />
+                    <circle cx="150" cy="238" r="7" fill="#fda4af" />
+                </svg>
+
+                <!-- Phong bì kẹp nổi bật giữa bó hoa -->
+                <button id="openEnvelopeBtn" class="envelope-badge absolute bottom-16 bg-gradient-to-r from-amber-100 to-rose-100 border-2 border-rose-500 rounded-2xl px-4 py-2.5 shadow-2xl flex items-center gap-2 text-rose-700 font-extrabold text-xs sm:text-sm">
+                    <span class="text-lg">💌</span>
+                    <span>Thư chúc đặc biệt - Bấm để đọc</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         CẢNH 7: BỨC THƯ KẸP TRONG HOA (CHÚC ĐỖ NV1) + TẤM THẺ MAY MẮN KỶ NIỆM
+    ====================================================================== -->
+    <section id="scene7" class="scene px-4 py-12 overflow-y-auto">
+        <div class="w-full max-w-2xl mx-auto my-auto flex flex-col items-center gap-5">
+            
+            <!-- Lá thư giấy kem ánh vàng -->
+            <div class="letter-paper w-full rounded-3xl p-6 sm:p-9 relative">
+                <div class="absolute -top-5 right-6 w-13 h-13 px-3 py-2 rounded-full bg-rose-600 border-2 border-amber-300 shadow-lg flex items-center justify-center text-white font-script text-xl font-bold">
+                    NV1
+                </div>
+
+                <div class="flex items-center gap-2 text-rose-600 font-bold text-xs uppercase tracking-wider mb-3">
+                    <span>🌸</span>
+                    <span>Thư nhỏ kẹp trong bó hoa • 01/12</span>
+                </div>
+
+                <h3 class="font-script text-3xl sm:text-4xl font-bold text-rose-700 mb-4">
+                    Gửi Thảo nhân ngày 01/12,
+                </h3>
+
+                <p class="text-slate-800 text-sm sm:text-lg leading-relaxed font-semibold mb-4">
+                    Chúc Thảo bước sang tuổi mới thật nhiều sức khỏe, luôn giữ được nụ cười tươi tắn và sự tự tin tỏa sáng.
+                </p>
+
+                <p class="text-slate-800 text-sm sm:text-lg leading-relaxed font-semibold mb-5">
+                    Quan trọng nhất là kỳ thi sắp tới: Chúc Thảo ôn đâu trúng đó, làm bài mượt mà, bứt phá ngoạn mục và <span class="text-rose-600 font-extrabold underline decoration-amber-400 decoration-2">ĐỖ THẲNG NGUYỆN VỌNG 1</span> như mơ ước! Cố lên nhé, tương lai rực rỡ đang chờ phía trước! 🎓✨
+                </p>
+
+                <div class="pt-4 border-t border-amber-300/70 flex flex-wrap items-center justify-between gap-3">
+                    <span class="text-xs sm:text-sm text-rose-700 font-bold">Chúc mừng sinh nhật Thảo 01/12! 🌸🎂</span>
+                    <button id="claimLuckyCardBtn" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-rose-600 via-pink-600 to-amber-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-rose-500/35 hover:scale-105 transition active:scale-95 flex items-center gap-1.5">
+                        <span>Nhận Thẻ May Mắn Đỗ NV1 🎫✨</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tấm vé / Thẻ kỷ niệm sinh nhật 01/12 & May mắn đỗ NV1 (Hiện khi bấm nút) -->
+            <div id="luckyTicketCard" class="hidden lucky-ticket w-full rounded-3xl p-5 sm:p-6 text-white">
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="text-center sm:text-left">
+                        <div class="inline-block px-3 py-0.5 rounded-full bg-amber-400/25 border border-amber-300/50 text-amber-200 text-[11px] font-bold uppercase tracking-widest mb-1.5">
+                            VIP GOLDEN PASS • 01/12
+                        </div>
+                        <h4 class="font-script text-3xl sm:text-4xl font-bold text-amber-200">
+                            Thẻ May Mắn Đỗ Nguyện Vọng 1
+                        </h4>
+                        <p class="text-pink-100 text-xs sm:text-sm mt-1">
+                            Chủ sở hữu: <strong class="text-white">Thảo (01/12)</strong> • Trạng thái: <strong class="text-emerald-300">ĐÃ KÍCH HOẠT 100%</strong>
+                        </p>
+                    </div>
+                    <div class="shrink-0 flex flex-col items-center justify-center bg-white/10 border border-amber-300/40 rounded-2xl px-4 py-3">
+                        <span class="text-2xl">🎓🏆</span>
+                        <span class="text-xs font-extrabold text-amber-300 mt-1">PASS NV1</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <script>
+        /**
+         * =====================================================================
+         * 1. HỆ THỐNG ÂM THANH WEB AUDIO API (NHẠC NỀN DU DƯƠNG & HIỆU ỨNG)
+         * =====================================================================
+         */
+        class SoundEngine {
+            constructor() {
+                this.ctx = null;
+                this.enabled = false;
+                this.bgmTimer = null;
+                this.noteIdx = 0;
+                this.melody = [
+                    { f: 261.63, d: 320 }, { f: 261.63, d: 160 }, { f: 293.66, d: 480 }, { f: 261.63, d: 480 }, { f: 349.23, d: 480 }, { f: 329.63, d: 850 },
+                    { f: 261.63, d: 320 }, { f: 261.63, d: 160 }, { f: 293.66, d: 480 }, { f: 261.63, d: 480 }, { f: 392.00, d: 480 }, { f: 349.23, d: 850 },
+                    { f: 261.63, d: 320 }, { f: 261.63, d: 160 }, { f: 523.25, d: 480 }, { f: 440.00, d: 480 }, { f: 349.23, d: 480 }, { f: 329.63, d: 480 }, { f: 293.66, d: 850 },
+                    { f: 466.16, d: 320 }, { f: 466.16, d: 160 }, { f: 440.00, d: 480 }, { f: 349.23, d: 480 }, { f: 392.00, d: 480 }, { f: 349.23, d: 950 }
+                ];
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            enableAndStart() {
+                try {
+                    this.init();
+                    this.enabled = true;
+                    this.updateUI();
+                    if (!this.bgmTimer) {
+                        this.playNextBgmNote();
+                    }
+                } catch (e) {
+                    console.warn("Audio blocked:", e);
+                }
+            }
+
+            toggle() {
+                if (this.enabled) {
+                    this.enabled = false;
+                    clearTimeout(this.bgmTimer);
+                    this.bgmTimer = null;
+                } else {
+                    this.enableAndStart();
+                }
+                this.updateUI();
+            }
+
+            updateUI() {
+                const icon = document.getElementById('audioIcon');
+                const label = document.getElementById('audioLabel');
+                if (this.enabled) {
+                    icon.textContent = '🎵';
+                    label.textContent = 'Đang phát';
+                } else {
+                    icon.textContent = '🔇';
+                    label.textContent = 'Tắt tiếng';
+                }
+            }
+
+            playNextBgmNote() {
+                if (!this.enabled || !this.ctx) return;
+                const n = this.melody[this.noteIdx];
+                this.playTone(n.f, n.d / 1000, 'sine', 0.07);
+                this.noteIdx = (this.noteIdx + 1) % this.melody.length;
+                const wait = this.noteIdx === 0 ? 1400 : n.d + 70;
+                this.bgmTimer = setTimeout(() => this.playNextBgmNote(), wait);
+            }
+
+            playTone(freq, duration, type = 'sine', volume = 0.085) {
+                if (!this.enabled || !this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.exponentialRampToValueAtTime(volume, now + 0.03);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + duration + 0.04);
+            }
+
+            playPaperFlip() {
+                if (!this.enabled || !this.ctx) return;
+                this.playTone(520 + Math.random() * 180, 0.06, 'triangle', 0.03);
+            }
+
+            playMagicChime(step = 0) {
+                if (!this.enabled || !this.ctx) return;
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                const base = notes[step % notes.length];
+                this.playTone(base, 0.45, 'sine', 0.1);
+                setTimeout(() => this.playTone(base * 1.25, 0.55, 'triangle', 0.08), 80);
+            }
+
+            playFireworkPop(loudness = 0.04) {
+                if (!this.enabled || !this.ctx) return;
+                const now = this.ctx.currentTime;
+                const bufferSize = this.ctx.sampleRate * 0.28;
+                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.07));
+                }
+                const noise = this.ctx.createBufferSource();
+                noise.buffer = buffer;
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.setValueAtTime(450 + Math.random() * 450, now);
+                const gain = this.ctx.createGain();
+                gain.gain.setValueAtTime(loudness, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.ctx.destination);
+                noise.start(now);
+            }
+
+            playArrowShoot() {
+                if (!this.enabled || !this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(750, now);
+                osc.frequency.exponentialRampToValueAtTime(180, now + 0.45);
+                gain.gain.setValueAtTime(0.11, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.46);
+            }
+
+            playCelebrationChord() {
+                if (!this.enabled || !this.ctx) return;
+                this.playFireworkPop(0.075);
+                const chord = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+                chord.forEach((f, idx) => {
+                    setTimeout(() => this.playTone(f, 0.9, 'triangle', 0.095), idx * 55);
+                });
+            }
+        }
+
+        const sound = new SoundEngine();
+
+        /**
+         * =====================================================================
+         * 2. LỚP HIỆU ỨNG NỀN XUYÊN SUỐT TOÀN TRANG (60FPS AMBIENT CANVAS)
+         *    - Hoa đào 5 cánh rơi xoay 3D có chiều sâu
+         *    - Pháo hoa nhiều tầng: Cúc đại đóa (chrysanthemum), Liễu rủ (willow),
+         *      và Pháo hoa hình Trái Tim (heart-shaped fireworks)
+         * =====================================================================
+         */
+        const ambientCanvas = document.getElementById('ambientCanvas');
+        const ambCtx = ambientCanvas.getContext('2d');
+
+        let stars = [];
+        let cherryPetals = [];
+        let fireworkRockets = [];
+        let fireworkSparks = [];
+        let globalConfetti = [];
+
+        // Mức độ pháo hoa theo cao trào: 'gentle' | 'medium' | 'celebrate'
+        let fireworkIntensity = 'gentle';
+        let lastFireworkLaunchTime = 0;
+
+        const petalColors = ['#ffb7c5', '#ff8da1', '#ffcce0', '#ff6b8b'];
+        const fireworkPalettes = [
+            ['#fde047', '#facc15', '#ffffff'], // Vàng kim
+            ['#ff8da1', '#ffb7c5', '#f43f5e'], // Hồng đào
+            ['#c084fc', '#e879f9', '#f5d0fe'], // Tím ánh sao
+            ['#34d399', '#6ee7b7', '#a7f3d0'], // Xanh ngọc
+            ['#fb923c', '#fdba74', '#fef08a']  // Cam rực rỡ
+        ];
+
+        function resizeAmbientCanvas() {
+            ambientCanvas.width = window.innerWidth;
+            ambientCanvas.height = window.innerHeight;
+            initStars();
+            initCherryPetals();
+        }
+
+        function initStars() {
+            stars = [];
+            const count = window.innerWidth < 640 ? 60 : 120;
+            for (let i = 0; i < count; i++) {
+                stars.push({
+                    x: Math.random() * ambientCanvas.width,
+                    y: Math.random() * ambientCanvas.height,
+                    r: Math.random() * 1.5 + 0.4,
+                    alpha: Math.random(),
+                    speed: Math.random() * 0.02 + 0.005
+                });
+            }
+        }
+
+        function createCherryPetal(startAtTop = false) {
+            const w = ambientCanvas.width;
+            const h = ambientCanvas.height;
+            const depth = Math.random(); // Chiều sâu 0 -> 1 tạo hiệu ứng tiền cảnh / hậu cảnh
+            return {
+                x: Math.random() * w,
+                y: startAtTop ? -25 - Math.random() * 80 : Math.random() * h,
+                size: 5.5 + depth * 6.5,
+                vy: 0.6 + depth * 1.1,
+                vxBase: (Math.random() - 0.5) * 0.6,
+                swayAmp: 0.6 + depth * 1.3,
+                swayFreq: Math.random() * 0.02 + 0.01,
+                swayPhase: Math.random() * Math.PI * 2,
+                rotZ: Math.random() * Math.PI * 2,
+                vRotZ: (Math.random() - 0.5) * 0.032,
+                flipPhase: Math.random() * Math.PI * 2,
+                vFlip: Math.random() * 0.04 + 0.015,
+                color: petalColors[Math.floor(Math.random() * petalColors.length)],
+                alpha: 0.55 + depth * 0.45
+            };
+        }
+
+        function initCherryPetals() {
+            const targetCount = window.innerWidth < 640 ? 36 : 62;
+            cherryPetals = [];
+            for (let i = 0; i < targetCount; i++) {
+                cherryPetals.push(createCherryPetal(false));
+            }
+        }
+
+        // Vẽ bông hoa đào 5 cánh xoay 3D
+        function drawCherryBlossom(ctx, p) {
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rotZ);
+            const scaleY = 0.42 + 0.58 * Math.abs(Math.cos(p.flipPhase));
+            ctx.scale(1, scaleY);
+            ctx.globalAlpha = p.alpha;
+
+            const r = p.size;
+            ctx.fillStyle = p.color;
+            ctx.shadowBlur = 6;
+            ctx.shadowColor = 'rgba(255, 183, 197, 0.45)';
+
+            for (let i = 0; i < 5; i++) {
+                ctx.save();
+                ctx.rotate((i * Math.PI * 2) / 5);
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.bezierCurveTo(-r * 0.55, -r * 0.45, -r * 0.45, -r * 1.25, -r * 0.08, -r * 1.15);
+                ctx.lineTo(0, -r * 0.98);
+                ctx.lineTo(r * 0.08, -r * 1.15);
+                ctx.bezierCurveTo(r * 0.45, -r * 1.25, r * 0.55, -r * 0.45, 0, 0);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = '#be185d';
+            ctx.beginPath();
+            ctx.arc(0, 0, r * 0.22, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#fde047';
+            for (let j = 0; j < 4; j++) {
+                const a = (j * Math.PI) / 2;
+                ctx.beginPath();
+                ctx.arc(Math.cos(a) * r * 0.28, Math.sin(a) * r * 0.28, r * 0.08, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.restore();
+        }
+
+        // Bắn tên lửa pháo hoa nhiều tầng
+        function launchFireworkRocket(customTargetX = null, customTargetY = null, forcedType = null) {
+            const w = ambientCanvas.width;
+            const h = ambientCanvas.height;
+            const startX = customTargetX !== null ? customTargetX + (Math.random() - 0.5) * 70 : w * (0.1 + Math.random() * 0.8);
+            const targetX = customTargetX !== null ? customTargetX : startX + (Math.random() - 0.5) * 90;
+            const targetY = customTargetY !== null ? customTargetY : h * (0.12 + Math.random() * 0.35);
+
+            const types = ['chrysanthemum', 'willow', 'heart'];
+            const fwType = forcedType || types[Math.floor(Math.random() * types.length)];
+            const palette = fireworkPalettes[Math.floor(Math.random() * fireworkPalettes.length)];
+
+            fireworkRockets.push({
+                x: startX,
+                y: h + 10,
+                targetX,
+                targetY,
+                speed: Math.random() * 3 + 7.5,
+                palette,
+                fwType,
+                trail: []
+            });
+        }
+
+        // Bung nở pháo hoa đa tầng: Chrysanthemum / Willow / Heart-shaped
+        function explodeFireworkAt(x, y, palette, fwType = 'chrysanthemum') {
+            sound.playFireworkPop(fireworkIntensity === 'celebrate' ? 0.055 : 0.03);
+
+            if (fwType === 'heart') {
+                // Pháo hoa hình trái tim lung linh
+                const count = 64;
+                for (let i = 0; i < count; i++) {
+                    const t = (i / count) * Math.PI * 2;
+                    const hx = 16 * Math.pow(Math.sin(t), 3);
+                    const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+                    const scale = 0.26;
+                    fireworkSparks.push({
+                        x, y,
+                        vx: hx * scale,
+                        vy: hy * scale,
+                        color: i % 2 === 0 ? '#ff8da1' : '#fde047',
+                        size: 2.4,
+                        alpha: 1,
+                        decay: 0.012,
+                        drag: 0.96,
+                        gravity: 0.03,
+                        twinkle: true
+                    });
+                }
+            } else if (fwType === 'willow') {
+                // Pháo hoa liễu rủ vàng kim rơi chậm lấp lánh
+                const count = fireworkIntensity === 'celebrate' ? 85 : 55;
+                for (let i = 0; i < count; i++) {
+                    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.12;
+                    const speed = Math.random() * 4.5 + 1.5;
+                    fireworkSparks.push({
+                        x, y,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        color: '#fde047',
+                        size: 2.0,
+                        alpha: 1,
+                        decay: 0.0085,
+                        drag: 0.95,
+                        gravity: 0.065,
+                        twinkle: true
+                    });
+                }
+            } else {
+                // Pháo hoa cúc đại đóa 2 tầng đồng tâm
+                const outerCount = fireworkIntensity === 'celebrate' ? 76 : 50;
+                for (let i = 0; i < outerCount; i++) {
+                    const angle = (Math.PI * 2 * i) / outerCount + (Math.random() - 0.5) * 0.12;
+                    const speed = Math.random() * 4.8 + 1.8;
+                    fireworkSparks.push({
+                        x, y,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        color: palette[0],
+                        size: 2.2,
+                        alpha: 1,
+                        decay: 0.012,
+                        drag: 0.965,
+                        gravity: 0.045,
+                        twinkle: Math.random() > 0.4
+                    });
+                }
+                // Tầng lõi bên trong
+                for (let j = 0; j < 28; j++) {
+                    const angle = (Math.PI * 2 * j) / 28;
+                    const speed = 2.1;
+                    fireworkSparks.push({
+                        x, y,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        color: palette[1] || '#ffffff',
+                        size: 1.8,
+                        alpha: 1,
+                        decay: 0.015,
+                        drag: 0.96,
+                        gravity: 0.04,
+                        twinkle: false
+                    });
+                }
+            }
+        }
+
+        function launchFireworkSalvo(count = 4) {
+            for (let i = 0; i < count; i++) {
+                setTimeout(() => {
+                    launchFireworkRocket();
+                }, i * 240);
+            }
+        }
+
+        function spawnConfettiBurst(x, y, amount = 80) {
+            const palette = ['#f43f5e', '#ec4899', '#facc15', '#34d399', '#60a5fa', '#ffb7c5'];
+            for (let i = 0; i < amount; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const vel = Math.random() * 7 + 2.5;
+                globalConfetti.push({
+                    x, y,
+                    vx: Math.cos(angle) * vel,
+                    vy: Math.sin(angle) * vel - 2,
+                    w: Math.random() * 9 + 5,
+                    h: Math.random() * 5 + 3,
+                    color: palette[Math.floor(Math.random() * palette.length)],
+                    rot: Math.random() * 360,
+                    vRot: Math.random() * 10 - 5,
+                    life: 1
+                });
+            }
+        }
+
+        function loopAmbientCanvas(now) {
+            ambCtx.clearRect(0, 0, ambientCanvas.width, ambientCanvas.height);
+
+            // 1. Vẽ bầu trời sao đêm
+            for (let s of stars) {
+                s.alpha += s.speed;
+                if (s.alpha > 1 || s.alpha < 0.15) s.speed *= -1;
+                ambCtx.beginPath();
+                ambCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                ambCtx.fillStyle = `rgba(255, 255, 255, ${Math.max(0.1, s.alpha)})`;
+                ambCtx.fill();
+            }
+
+            // 2. Bắn pháo hoa định kỳ xuyên suốt toàn trang
+            const interval = fireworkIntensity === 'celebrate' ? 800 : (fireworkIntensity === 'medium' ? 1350 : 2100);
+            if (now - lastFireworkLaunchTime > interval) {
+                launchFireworkRocket();
+                lastFireworkLaunchTime = now;
+            }
+
+            // Cập nhật & vẽ tên lửa pháo hoa
+            for (let i = fireworkRockets.length - 1; i >= 0; i--) {
+                const r = fireworkRockets[i];
+                const dx = r.targetX - r.x;
+                const dy = r.targetY - r.y;
+                const dist = Math.hypot(dx, dy);
+
+                r.trail.push({ x: r.x, y: r.y });
+                if (r.trail.length > 10) r.trail.shift();
+
+                for (let t = 0; t < r.trail.length; t++) {
+                    const ratio = (t + 1) / r.trail.length;
+                    ambCtx.beginPath();
+                    ambCtx.arc(r.trail[t].x, r.trail[t].y, ratio * 2.4, 0, Math.PI * 2);
+                    ambCtx.fillStyle = `rgba(253, 224, 71, ${ratio * 0.7})`;
+                    ambCtx.fill();
+                }
+
+                if (dist <= r.speed) {
+                    explodeFireworkAt(r.targetX, r.targetY, r.palette, r.fwType);
+                    fireworkRockets.splice(i, 1);
+                } else {
+                    const angle = Math.atan2(dy, dx);
+                    r.x += Math.cos(angle) * r.speed;
+                    r.y += Math.sin(angle) * r.speed;
+                }
+            }
+
+            // Cập nhật & vẽ tia pháo hoa
+            for (let i = fireworkSparks.length - 1; i >= 0; i--) {
+                const sp = fireworkSparks[i];
+                sp.x += sp.vx;
+                sp.y += sp.vy;
+                sp.vx *= sp.drag;
+                sp.vy *= sp.drag;
+                sp.vy += sp.gravity;
+                sp.alpha -= sp.decay;
+
+                if (sp.alpha <= 0) {
+                    fireworkSparks.splice(i, 1);
+                    continue;
+                }
+
+                const twinkleFactor = sp.twinkle && Math.random() > 0.72 ? 0.35 : 1;
+                ambCtx.save();
+                ambCtx.globalAlpha = Math.max(0, sp.alpha * twinkleFactor);
+                ambCtx.beginPath();
+                ambCtx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+                ambCtx.fillStyle = sp.color;
+                ambCtx.shadowBlur = 8;
+                ambCtx.shadowColor = sp.color;
+                ambCtx.fill();
+                ambCtx.restore();
+            }
+
+            // 3. Cập nhật & vẽ hoa đào 5 cánh rơi xoay 3D
+            for (let i = 0; i < cherryPetals.length; i++) {
+                const p = cherryPetals[i];
+                p.swayPhase += p.swayFreq;
+                p.rotZ += p.vRotZ;
+                p.flipPhase += p.vFlip;
+                p.x += p.vxBase + Math.sin(p.swayPhase) * p.swayAmp;
+                p.y += p.vy;
+
+                if (p.y > ambientCanvas.height + 25 || p.x < -30 || p.x > ambientCanvas.width + 30) {
+                    cherryPetals[i] = createCherryPetal(true);
+                }
+
+                drawCherryBlossom(ambCtx, p);
+            }
+
+            // 4. Vẽ pháo giấy chúc mừng
+            for (let i = globalConfetti.length - 1; i >= 0; i--) {
+                const c = globalConfetti[i];
+                c.x += c.vx;
+                c.y += c.vy;
+                c.vy += 0.14;
+                c.vx *= 0.99;
+                c.rot += c.vRot;
+                c.life -= 0.008;
+
+                if (c.life <= 0 || c.y > ambientCanvas.height + 30) {
+                    globalConfetti.splice(i, 1);
+                    continue;
+                }
+
+                ambCtx.save();
+                ambCtx.globalAlpha = Math.max(0, c.life);
+                ambCtx.translate(c.x, c.y);
+                ambCtx.rotate((c.rot * Math.PI) / 180);
+                ambCtx.fillStyle = c.color;
+                ambCtx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+                ambCtx.restore();
+            }
+
+            requestAnimationFrame(loopAmbientCanvas);
+        }
+
+        window.addEventListener('resize', resizeAmbientCanvas);
+        resizeAmbientCanvas();
+        requestAnimationFrame(loopAmbientCanvas);
+
+        /**
+         * =====================================================================
+         * 3. QUẢN LÝ 8 PHÂN CẢNH & CHỈ BÁO CHƯƠNG (SCENE & CHAPTER MANAGER)
+         * =====================================================================
+         */
+        let activeTimers = [];
+
+        const chapterMeta = [
+            { num: 'Mở đầu', title: 'Khởi hành 01/12' },
+            { num: 'Chương 1/7', title: 'Biên dịch thời gian' },
+            { num: 'Chương 2/7', title: 'Hồ sơ Thảo 01/12' },
+            { num: 'Chương 3/7', title: 'Thắp sáng ước nguyện' },
+            { num: 'Chương 4/7', title: 'Mũi tên trái tim' },
+            { num: 'Chương 5/7', title: 'Bất ngờ từ xa' },
+            { num: 'Chương 6/7', title: 'Bó hoa & Phong bì' },
+            { num: 'Chương 7/7', title: 'Chúc đỗ Nguyện Vọng 1' }
+        ];
+
+        function initChapterDots() {
+            const dotsContainer = document.getElementById('chapterDots');
+            dotsContainer.innerHTML = '';
+            for (let i = 1; i <= 7; i++) {
+                const dot = document.createElement('span');
+                dot.id = `chapDot${i}`;
+                dot.className = 'w-2 h-2 rounded-full bg-white/25 transition-all duration-300';
+                dotsContainer.appendChild(dot);
+            }
+        }
+        initChapterDots();
+
+        function registerTimeout(fn, delay) {
+            const id = setTimeout(fn, delay);
+            activeTimers.push(id);
+            return id;
+        }
+
+        function clearAllTimers() {
+            activeTimers.forEach(id => clearTimeout(id));
+            activeTimers = [];
+        }
+
+        function switchScene(sceneIndex) {
+            document.querySelectorAll('.scene').forEach(el => {
+                el.classList.remove('active');
+            });
+            const target = document.getElementById(`scene${sceneIndex}`);
+            if (target) {
+                target.classList.add('active');
+            }
+
+            const bar = document.getElementById('chapterIndicatorBar');
+            if (sceneIndex === 0) {
+                bar.classList.add('hidden');
+            } else {
+                bar.classList.remove('hidden');
+                const meta = chapterMeta[sceneIndex];
+                document.getElementById('chapterBadge').textContent = meta.num;
+                document.getElementById('chapterTitle').textContent = meta.title;
+
+                for (let i = 1; i <= 7; i++) {
+                    const dot = document.getElementById(`chapDot${i}`);
+                    if (!dot) continue;
+                    if (i === sceneIndex) {
+                        dot.className = 'w-4 h-2 rounded-full bg-amber-300 shadow shadow-amber-300/60 transition-all duration-300';
+                    } else if (i < sceneIndex) {
+                        dot.className = 'w-2 h-2 rounded-full bg-pink-400 transition-all duration-300';
+                    } else {
+                        dot.className = 'w-2 h-2 rounded-full bg-white/25 transition-all duration-300';
+                    }
+                }
+            }
+        }
+
+        /**
+         * =====================================================================
+         * 4. CẢNH 1: GÕ CODE & XÉ LỊCH ĐỒNG BỘ 100% (01/11 -> 01/12)
+         * =====================================================================
+         */
+        const codeLinesSource = [
+            `// Khởi tạo hành trình đặc biệt dành riêng cho Thảo`,
+            `const recipient = "Thảo";`,
+            `const birthdayDate = "01/12";`,
+            ``,
+            `function countDownNovemberToDecember() {`,
+            `  for (let day = 1; day <= 30; day++) {`,
+            `    calendar.tearSheet(\`\${day}/11\`);`,
+            `  }`,
+            `  return calendar.unlockDate(birthdayDate);`,
+            `}`,
+            ``,
+            `const specialProfile = {`,
+            `  name: recipient,`,
+            `  title: "Chiến thần chinh phục Nguyện Vọng 1",`,
+            `  luckIndex: "999%",`,
+            `  energy: "Vô cực ∞ ✨"`,
+            `};`,
+            ``,
+            `// Đã đến ngày 01/12! Đang tải Hồ Sơ Nhân Vật...`,
+            `loadCharacterProfile(specialProfile);`
+        ].join('\n');
+
+        const calendarDates = [];
+        for (let d = 1; d <= 30; d++) {
+            calendarDates.push({
+                day: String(d).padStart(2, '0'),
+                month: 'THÁNG 11',
+                label: d === 1 ? 'Bắt đầu đếm ngược' : 'Đang lật lịch...',
+                isSpecial: false
+            });
+        }
+        calendarDates.push({
+            day: '01',
+            month: 'THÁNG 12',
+            label: 'HAPPY BIRTHDAY THẢO',
+            isSpecial: true
+        });
+
+        let scene1AnimId = null;
+
+        function runScene1() {
+            fireworkIntensity = 'gentle';
+            switchScene(1);
+
+            const codeOutput = document.getElementById('codeOutput');
+            const codeScrollBox = document.getElementById('codeScrollBox');
+            const codeProgressBadge = document.getElementById('codeProgressBadge');
+            const calendarCard = document.getElementById('calendarCard');
+            const calMonth = document.getElementById('calMonth');
+            const calDay = document.getElementById('calDay');
+            const calLabel = document.getElementById('calLabel');
+            const calHeader = document.getElementById('calHeader');
+
+            codeOutput.textContent = '';
+            codeProgressBadge.textContent = '0%';
+            calendarCard.classList.remove('special-date-glow');
+            calHeader.style.background = 'linear-gradient(135deg, #ec4899, #be185d)';
+            calDay.className = 'text-7xl sm:text-8xl font-bold text-slate-800 leading-none tracking-tight';
+            calLabel.className = 'mt-3 text-xs sm:text-sm font-bold text-slate-400 uppercase tracking-widest text-center';
+            calendarCard.querySelectorAll('.falling-sheet').forEach(el => el.remove());
+
+            let currentCalIdx = 0;
+            setCalendarFace(calendarDates[0]);
+
+            const totalDuration = 7200;
+            const totalChars = codeLinesSource.length;
+            const totalSteps = calendarDates.length - 1;
+            const startTime = performance.now();
+
+            function setCalendarFace(item) {
+                calMonth.textContent = item.month;
+                calDay.textContent = item.day;
+                calLabel.textContent = item.label;
+
+                if (item.isSpecial) {
+                    calHeader.style.background = 'linear-gradient(135deg, #dc2626, #e11d48)';
+                    calDay.className = 'text-7xl sm:text-8xl font-bold text-rose-600 leading-none tracking-tight';
+                    calLabel.className = 'mt-3 text-xs sm:text-sm font-extrabold text-rose-600 uppercase tracking-wider animate-bounce text-center';
+                    calendarCard.classList.add('special-date-glow');
+                    launchFireworkSalvo(2);
+                }
+            }
+
+            function spawnFallingSheet(oldItem) {
+                const sheet = document.createElement('div');
+                sheet.className = 'falling-sheet flex flex-col';
+                sheet.innerHTML = `
+                    <div class="h-[66px] bg-gradient-to-r from-pink-500 to-rose-600 rounded-t-[20px] flex flex-col items-center justify-center text-white">
+                        <span class="text-lg sm:text-xl font-bold uppercase">${oldItem.month}</span>
+                        <span class="text-[11px] opacity-85 font-semibold">2026</span>
+                    </div>
+                    <div class="flex-1 flex flex-col items-center justify-center p-4">
+                        <span class="text-7xl sm:text-8xl font-bold text-slate-800 leading-none">${oldItem.day}</span>
+                        <span class="mt-3 text-xs sm:text-sm font-bold text-slate-400 uppercase tracking-widest text-center">${oldItem.label}</span>
+                    </div>
+                `;
+                calendarCard.appendChild(sheet);
+                sound.playPaperFlip();
+                setTimeout(() => {
+                    if (sheet.parentNode) sheet.remove();
+                }, 1200);
+            }
+
+            function updateSyncFrame(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(1, elapsed / totalDuration);
+
+                const targetCharCount = Math.floor(progress * totalChars);
+                codeOutput.textContent = codeLinesSource.slice(0, targetCharCount);
+                codeScrollBox.scrollTop = codeScrollBox.scrollHeight;
+                codeProgressBadge.textContent = `${Math.floor(progress * 100)}%`;
+
+                const targetCalIdx = Math.min(totalSteps, Math.floor(progress * totalSteps));
+                while (currentCalIdx < targetCalIdx) {
+                    const previousDate = calendarDates[currentCalIdx];
+                    currentCalIdx++;
+                    spawnFallingSheet(previousDate);
+                    setCalendarFace(calendarDates[currentCalIdx]);
+                }
+
+                if (progress < 1) {
+                    scene1AnimId = requestAnimationFrame(updateSyncFrame);
+                } else {
+                    codeOutput.textContent = codeLinesSource;
+                    codeProgressBadge.textContent = '100%';
+                    setCalendarFace(calendarDates[totalSteps]);
+
+                    registerTimeout(() => {
+                        runScene2();
+                    }, 1200);
+                }
+            }
+
+            scene1AnimId = requestAnimationFrame(updateSyncFrame);
+        }
+
+        /**
+         * =====================================================================
+         * 5. CẢNH 2: HỒ SƠ NHÂN VẬT ĐẶC BIỆT - PROFILE "THẢO 01/12"
+         * =====================================================================
+         */
+        let isScanningProfile = false;
+        let profileUnlocked = false;
+
+        function runScene2() {
+            fireworkIntensity = 'medium';
+            switchScene(2);
+
+            isScanningProfile = false;
+            profileUnlocked = false;
+
+            const container = document.getElementById('profileContainer');
+            const scanBtn = document.getElementById('scanAuraBtn');
+            const nextBtn = document.getElementById('toScene3Btn');
+
+            container.classList.remove('laser-scanning');
+            scanBtn.classList.remove('hidden', 'opacity-70', 'pointer-events-none');
+            scanBtn.innerHTML = '<span>Quét Năng Lượng & Nhận Hào Quang Sinh Nhật ✨</span>';
+            nextBtn.classList.add('hidden');
+
+            // Reset 3 huy hiệu về trạng thái khóa
+            for (let i = 1; i <= 3; i++) {
+                const card = document.getElementById(`badge${i}`);
+                const icon = document.getElementById(`badgeIcon${i}`);
+                const text = document.getElementById(`badgeText${i}`);
+                card.classList.remove('unlocked');
+                icon.textContent = '🔒';
+                text.textContent = 'Chưa quét dữ liệu';
+                text.className = 'text-xs sm:text-sm font-bold text-slate-400 mt-0.5';
+            }
+        }
+
+        document.getElementById('scanAuraBtn').addEventListener('click', () => {
+            if (isScanningProfile || profileUnlocked) return;
+            isScanningProfile = true;
+
+            const container = document.getElementById('profileContainer');
+            const scanBtn = document.getElementById('scanAuraBtn');
+            const nextBtn = document.getElementById('toScene3Btn');
+
+            container.classList.add('laser-scanning');
+            scanBtn.classList.add('opacity-75', 'pointer-events-none');
+            scanBtn.innerHTML = '<span>Đang quét tia laser hào quang... 📡</span>';
+            sound.playMagicChime(0);
+
+            const badgesData = [
+                { id: 1, icon: '🌸', title: 'Xinh đẹp rạng ngời', delay: 650 },
+                { id: 2, icon: '🎯', title: 'Học đâu trúng đó', delay: 1300 },
+                { id: 3, icon: '🎓', title: 'Đỗ thẳng NV1', delay: 1950 }
+            ];
+
+            badgesData.forEach((b, idx) => {
+                registerTimeout(() => {
+                    const card = document.getElementById(`badge${b.id}`);
+                    const icon = document.getElementById(`badgeIcon${b.id}`);
+                    const text = document.getElementById(`badgeText${b.id}`);
+                    card.classList.add('unlocked');
+                    icon.textContent = b.icon;
+                    text.textContent = b.title;
+                    text.className = 'text-xs sm:text-sm font-extrabold text-amber-200 mt-0.5';
+                    sound.playMagicChime(idx + 1);
+                    launchFireworkRocket();
+                }, b.delay);
+            });
+
+            registerTimeout(() => {
+                container.classList.remove('laser-scanning');
+                isScanningProfile = false;
+                profileUnlocked = true;
+                scanBtn.classList.add('hidden');
+                nextBtn.classList.remove('hidden');
+                spawnConfettiBurst(window.innerWidth / 2, window.innerHeight / 2, 55);
+            }, 2450);
+        });
+
+        document.getElementById('toScene3Btn').addEventListener('click', () => {
+            runScene3();
+        });
+
+        /**
+         * =====================================================================
+         * 6. CẢNH 3: THẮP SÁNG 3 VIÊN NGỌC / NGỌN NẾN ƯỚC NGUYỆN
+         * =====================================================================
+         */
+        let litOrbs = [false, false, false];
+
+        function runScene3() {
+            fireworkIntensity = 'medium';
+            switchScene(3);
+            litOrbs = [false, false, false];
+
+            document.getElementById('bowChargeLabel').textContent = '0% (0/3 viên ngọc)';
+            document.getElementById('bowChargeBar').style.width = '0%';
+
+            document.querySelectorAll('.wish-orb').forEach(orb => {
+                orb.classList.remove('lit');
+                orb.querySelector('.orb-icon').textContent = '🕯️';
+                orb.querySelector('.orb-icon').className = 'orb-icon w-16 h-16 rounded-full bg-pink-500/20 border-2 border-pink-300/40 flex items-center justify-center text-3xl mb-3 shadow-inner transition-all';
+                orb.querySelector('.orb-status').textContent = 'Chạm để thắp sáng ✨';
+                orb.querySelector('.orb-status').className = 'orb-status mt-2 text-[11px] font-semibold text-pink-300';
+            });
+        }
+
+        document.querySelectorAll('.wish-orb').forEach(orb => {
+            orb.addEventListener('click', () => {
+                const idx = Number(orb.getAttribute('data-orb'));
+                if (litOrbs[idx]) return;
+
+                litOrbs[idx] = true;
+                orb.classList.add('lit');
+                const iconEl = orb.querySelector('.orb-icon');
+                iconEl.textContent = '🔥';
+                iconEl.className = 'orb-icon w-16 h-16 rounded-full bg-amber-400/35 border-2 border-amber-200 flex items-center justify-center text-3xl mb-3 shadow-lg shadow-amber-400/40 scale-110 transition-all';
+
+                const statusEl = orb.querySelector('.orb-status');
+                statusEl.textContent = 'Đã thắp sáng rực rỡ! 🌟';
+                statusEl.className = 'orb-status mt-2 text-[11px] font-bold text-amber-200';
+
+                const count = litOrbs.filter(Boolean).length;
+                const percent = Math.round((count / 3) * 100);
+                document.getElementById('bowChargeLabel').textContent = `${percent}% (${count}/3 viên ngọc)`;
+                document.getElementById('bowChargeBar').style.width = `${percent}%`;
+
+                sound.playMagicChime(count);
+                launchFireworkSalvo(count + 1);
+
+                // Khi đủ cả 3 viên ngọc -> Tự động chuyển sang Cảnh 4 bắn cung
+                if (count === 3) {
+                    fireworkIntensity = 'celebrate';
+                    registerTimeout(() => {
+                        runScene4();
+                    }, 1100);
+                }
+            });
+        });
+
+        /**
+         * =====================================================================
+         * 7. CẢNH 4: CUNG THỦ BẮN MŨI TÊN ÁNH SÁNG & TRÁI TIM NỔ TUNG
+         * =====================================================================
+         */
+        let archeryAnimId = null;
+
+        function runScene4() {
+            switchScene(4);
+
+            const canvas = document.getElementById('archeryCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const wishCard = document.getElementById('birthdayWishCard');
+            const wishTimerBar = document.getElementById('wishTimerBar');
+
+            wishCard.classList.remove('opacity-100', 'scale-100');
+            wishCard.classList.add('opacity-0', 'scale-75', 'pointer-events-none');
+            wishTimerBar.style.transition = 'none';
+            wishTimerBar.style.width = '0%';
+
+            const isMobile = canvas.width < 640;
+            const archerX = isMobile ? canvas.width * 0.16 : canvas.width * 0.18;
+            const archerY = isMobile ? canvas.height * 0.62 : canvas.height * 0.54;
+            const heartX = isMobile ? canvas.width * 0.76 : canvas.width * 0.74;
+            const heartY = isMobile ? canvas.height * 0.38 : canvas.height * 0.48;
+            const heartScale = isMobile ? 7.8 : 12;
+
+            let heartParticles = [];
+            const numHeartPoints = 260;
+            for (let i = 0; i < numHeartPoints; i++) {
+                const t = (i / numHeartPoints) * Math.PI * 2;
+                const hx = 16 * Math.pow(Math.sin(t), 3);
+                const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+                heartParticles.push({
+                    baseX: hx,
+                    baseY: hy,
+                    offset: Math.random() * Math.PI * 2,
+                    size: Math.random() * 2.5 + 1.5,
+                    color: i % 3 === 0 ? '#fde047' : (i % 2 === 0 ? '#f43f5e' : '#ffb7c5')
+                });
+            }
+
+            let explosionParticles = [];
+            let phase = 'aiming';
+            const sceneStart = performance.now();
+            let arrowX = archerX + 35;
+            let arrowY = archerY - 25;
+            let arrowTrail = [];
+
+            function triggerHeartExplosion() {
+                phase = 'exploded';
+                fireworkIntensity = 'celebrate';
+                sound.playCelebrationChord();
+                launchFireworkSalvo(6);
+
+                const colors = ['#f43f5e', '#ec4899', '#facc15', '#ffb7c5', '#c084fc', '#ffffff'];
+                for (let i = 0; i < 210; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = Math.random() * 12 + 2.5;
+                    explosionParticles.push({
+                        x: heartX,
+                        y: heartY,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        size: Math.random() * 4 + 2,
+                        color: colors[Math.floor(Math.random() * colors.length)],
+                        alpha: 1,
+                        isMiniHeart: i % 5 === 0
+                    });
+                }
+
+                // Hiển thị lời chúc sinh nhật Thảo từ tâm vụ nổ
+                registerTimeout(() => {
+                    wishCard.classList.remove('opacity-0', 'scale-75', 'pointer-events-none');
+                    wishCard.classList.add('opacity-100', 'scale-100');
+
+                    void wishTimerBar.offsetWidth;
+                    wishTimerBar.style.transition = 'width 5000ms linear';
+                    wishTimerBar.style.width = '100%';
+
+                    // Đúng 5 giây sau chuyển sang Cảnh 5 ("Sorry ngại ko sang đc")
+                    registerTimeout(() => {
+                        cancelAnimationFrame(archeryAnimId);
+                        runScene5();
+                    }, 5000);
+                }, 450);
+            }
+
+            function drawArcher(ctx, x, y, drawPullRatio) {
+                ctx.save();
+                ctx.translate(x, y);
+
+                const grad = ctx.createRadialGradient(0, 45, 2, 0, 45, 55);
+                grad.addColorStop(0, 'rgba(253, 224, 71, 0.45)');
+                grad.addColorStop(1, 'rgba(244, 114, 182, 0)');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.ellipse(0, 45, 55, 13, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = '#f8fafc';
+                ctx.fillStyle = '#f8fafc';
+                ctx.lineWidth = 3.5;
+                ctx.lineCap = 'round';
+
+                ctx.beginPath();
+                ctx.arc(0, -45, 11, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = '#f43f5e';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(-4, -34);
+                ctx.quadraticCurveTo(-24, -38 + Math.sin(performance.now() * 0.008) * 5, -38, -26);
+                ctx.stroke();
+
+                ctx.strokeStyle = '#f8fafc';
+                ctx.lineWidth = 3.5;
+                ctx.beginPath();
+                ctx.moveTo(0, -34);
+                ctx.lineTo(0, 10);
+                ctx.moveTo(0, 10);
+                ctx.lineTo(-16, 45);
+                ctx.moveTo(0, 10);
+                ctx.lineTo(18, 45);
+                ctx.stroke();
+
+                const aimAngle = Math.atan2(heartY - (y - 25), heartX - (x + 25));
+                ctx.translate(0, -25);
+                ctx.rotate(aimAngle);
+
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(34, 0);
+                const pullBack = 28 - drawPullRatio * 22;
+                ctx.moveTo(0, 0);
+                ctx.lineTo(pullBack, 6);
+                ctx.stroke();
+
+                // Cây cung ánh sáng đã được nạp đầy năng lượng 3 viên ngọc
+                ctx.strokeStyle = '#fde047';
+                ctx.lineWidth = 4;
+                ctx.shadowBlur = 18;
+                ctx.shadowColor = '#facc15';
+                ctx.beginPath();
+                ctx.arc(16, 0, 34, -Math.PI * 0.42, Math.PI * 0.42);
+                ctx.stroke();
+
+                ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+                ctx.lineWidth = 1.6;
+                ctx.shadowBlur = 0;
+                ctx.beginPath();
+                ctx.moveTo(16 + 34 * Math.cos(-Math.PI * 0.42), 34 * Math.sin(-Math.PI * 0.42));
+                ctx.lineTo(pullBack, 0);
+                ctx.lineTo(16 + 34 * Math.cos(Math.PI * 0.42), 34 * Math.sin(Math.PI * 0.42));
+                ctx.stroke();
+
+                if (phase === 'aiming') {
+                    // Quả cầu ánh sao tích tụ ở đầu mũi tên
+                    ctx.fillStyle = '#fde047';
+                    ctx.shadowBlur = 16;
+                    ctx.shadowColor = '#fde047';
+                    ctx.beginPath();
+                    ctx.arc(pullBack + 50, 0, 4 + drawPullRatio * 4, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.strokeStyle = '#fda4af';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.moveTo(pullBack, 0);
+                    ctx.lineTo(pullBack + 48, 0);
+                    ctx.stroke();
+                }
+
+                ctx.restore();
+            }
+
+            function drawMiniHeart(ctx, x, y, size, color) {
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.moveTo(0, size * 0.3);
+                ctx.bezierCurveTo(-size, -size * 0.5, -size * 0.5, -size * 1.2, 0, -size * 0.4);
+                ctx.bezierCurveTo(size * 0.5, -size * 1.2, size, -size * 0.5, 0, size * 0.3);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            function loopArchery(now) {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                const elapsed = now - sceneStart;
+
+                let pullRatio = 0;
+                if (phase === 'aiming') {
+                    pullRatio = Math.min(1, elapsed / 1150);
+                    if (elapsed >= 1450) {
+                        phase = 'flying';
+                        arrowX = archerX + 35;
+                        arrowY = archerY - 25;
+                        sound.playArrowShoot();
+                    }
+                }
+
+                drawArcher(ctx, archerX, archerY, pullRatio);
+
+                if (phase !== 'exploded') {
+                    const pulse = 1 + Math.sin(now * 0.006) * 0.085;
+                    const hGrad = ctx.createRadialGradient(heartX, heartY, 10, heartX, heartY, heartScale * 19);
+                    hGrad.addColorStop(0, 'rgba(244, 63, 94, 0.4)');
+                    hGrad.addColorStop(1, 'rgba(244, 63, 94, 0)');
+                    ctx.fillStyle = hGrad;
+                    ctx.beginPath();
+                    ctx.arc(heartX, heartY, heartScale * 19, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    for (let p of heartParticles) {
+                        const wobble = Math.sin(now * 0.005 + p.offset) * 2.2;
+                        const px = heartX + p.baseX * heartScale * pulse + wobble;
+                        const py = heartY + p.baseY * heartScale * pulse + wobble;
+                        ctx.beginPath();
+                        ctx.arc(px, py, p.size, 0, Math.PI * 2);
+                        ctx.fillStyle = p.color;
+                        ctx.shadowBlur = 10;
+                        ctx.shadowColor = p.color;
+                        ctx.fill();
+                    }
+                    ctx.shadowBlur = 0;
+                }
+
+                if (phase === 'flying') {
+                    const dx = heartX - arrowX;
+                    const dy = heartY - arrowY;
+                    const dist = Math.hypot(dx, dy);
+                    const speed = Math.max(18, canvas.width * 0.025);
+
+                    if (dist <= speed) {
+                        triggerHeartExplosion();
+                    } else {
+                        const angle = Math.atan2(dy, dx);
+                        arrowX += Math.cos(angle) * speed;
+                        arrowY += Math.sin(angle) * speed;
+
+                        arrowTrail.push({ x: arrowX, y: arrowY });
+                        if (arrowTrail.length > 24) arrowTrail.shift();
+
+                        for (let i = 0; i < arrowTrail.length; i++) {
+                            const t = arrowTrail[i];
+                            const ratio = i / arrowTrail.length;
+                            ctx.beginPath();
+                            ctx.arc(t.x, t.y, ratio * 5.5, 0, Math.PI * 2);
+                            ctx.fillStyle = i % 2 === 0 ? `rgba(253, 224, 71, ${ratio * 0.85})` : `rgba(244, 114, 182, ${ratio * 0.85})`;
+                            ctx.fill();
+                        }
+
+                        ctx.save();
+                        ctx.translate(arrowX, arrowY);
+                        ctx.rotate(angle);
+                        ctx.strokeStyle = '#ffffff';
+                        ctx.lineWidth = 3.5;
+                        ctx.shadowBlur = 16;
+                        ctx.shadowColor = '#f43f5e';
+                        ctx.beginPath();
+                        ctx.moveTo(-38, 0);
+                        ctx.lineTo(14, 0);
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#fde047';
+                        ctx.beginPath();
+                        ctx.moveTo(24, 0);
+                        ctx.lineTo(8, -7);
+                        ctx.lineTo(8, 7);
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.restore();
+                    }
+                }
+
+                if (phase === 'exploded') {
+                    for (let i = explosionParticles.length - 1; i >= 0; i--) {
+                        const ep = explosionParticles[i];
+                        ep.x += ep.vx;
+                        ep.y += ep.vy;
+                        ep.vx *= 0.96;
+                        ep.vy *= 0.96;
+                        ep.vy += 0.05;
+                        ep.alpha -= 0.0085;
+
+                        if (ep.alpha <= 0) {
+                            explosionParticles.splice(i, 1);
+                            continue;
+                        }
+
+                        ctx.save();
+                        ctx.globalAlpha = Math.max(0, ep.alpha);
+                        if (ep.isMiniHeart) {
+                            drawMiniHeart(ctx, ep.x, ep.y, ep.size * 2.2, ep.color);
+                        } else {
+                            ctx.beginPath();
+                            ctx.arc(ep.x, ep.y, ep.size, 0, Math.PI * 2);
+                            ctx.fillStyle = ep.color;
+                            ctx.shadowBlur = 8;
+                            ctx.shadowColor = ep.color;
+                            ctx.fill();
+                        }
+                        ctx.restore();
+                    }
+                }
+
+                archeryAnimId = requestAnimationFrame(loopArchery);
+            }
+
+            archeryAnimId = requestAnimationFrame(loopArchery);
+        }
+
+        /**
+         * =====================================================================
+         * 8. CẢNH 5: CÚ TWIST "SORRY NGẠI KO SANG ĐC 😅🎁" & HỘP QUÀ 3D
+         * =====================================================================
+         */
+        function runScene5() {
+            fireworkIntensity = 'medium';
+            switchScene(5);
+
+            const apologyEl = document.getElementById('apologyText');
+            const apologySubEl = document.getElementById('apologySubText');
+            const giftWrapper = document.getElementById('giftBoxWrapper');
+            const message = "Sorry ngại ko sang đc 😅🎁";
+
+            apologyEl.textContent = '';
+            apologySubEl.classList.remove('opacity-100');
+            apologySubEl.classList.add('opacity-0');
+            giftWrapper.classList.remove('opacity-100', 'scale-100');
+            giftWrapper.classList.add('opacity-0', 'scale-75');
+
+            let idx = 0;
+            function typeApology() {
+                if (idx < message.length) {
+                    apologyEl.textContent += message.charAt(idx);
+                    idx++;
+                    registerTimeout(typeApology, 65);
+                } else {
+                    apologySubEl.classList.remove('opacity-0');
+                    apologySubEl.classList.add('opacity-100');
+
+                    registerTimeout(() => {
+                        giftWrapper.classList.remove('opacity-0', 'scale-75');
+                        giftWrapper.classList.add('opacity-100', 'scale-100');
+                    }, 450);
+                }
+            }
+
+            registerTimeout(typeApology, 400);
+        }
+
+        /**
+         * =====================================================================
+         * 9. CẢNH 6: MỞ HỘP QUÀ -> BÓ HOA HỒNG & HOA ĐÀO RỰC RỠ + PHONG BÌ
+         * =====================================================================
+         */
+        function runScene6() {
+            fireworkIntensity = 'celebrate';
+            sound.playCelebrationChord();
+            launchFireworkSalvo(5);
+            spawnConfettiBurst(window.innerWidth / 2, window.innerHeight / 2, 95);
+            switchScene(6);
+        }
+
+        /**
+         * =====================================================================
+         * 10. CẢNH 7: BỨC THƯ KẸP TRONG HOA (CHÚC ĐỖ NV1) + THẺ MAY MẮN
+         * =====================================================================
+         */
+        function runScene7() {
+            fireworkIntensity = 'celebrate';
+            sound.playMagicChime(2);
+            launchFireworkSalvo(4);
+            document.getElementById('luckyTicketCard').classList.add('hidden');
+            switchScene(7);
+        }
+
+        document.getElementById('claimLuckyCardBtn').addEventListener('click', () => {
+            const ticket = document.getElementById('luckyTicketCard');
+            ticket.classList.remove('hidden');
+            sound.playCelebrationChord();
+            launchFireworkSalvo(6);
+            spawnConfettiBurst(window.innerWidth / 2, window.innerHeight * 0.65, 110);
+        });
+
+        /**
+         * =====================================================================
+         * 11. KHỞI CHẠY & KẾT NỐI SỰ KIỆN TOÀN BỘ HÀNH TRÌNH
+         * =====================================================================
+         */
+        function startFullJourney() {
+            clearAllTimers();
+            cancelAnimationFrame(scene1AnimId);
+            cancelAnimationFrame(archeryAnimId);
+
+            sound.enableAndStart();
+            document.getElementById('replayBtn').classList.remove('hidden');
+            runScene1();
+        }
+
+        document.getElementById('startStoryBtn').addEventListener('click', startFullJourney);
+        document.getElementById('replayBtn').addEventListener('click', startFullJourney);
+        document.getElementById('secretGiftBox').addEventListener('click', runScene6);
+        document.getElementById('openEnvelopeBtn').addEventListener('click', runScene7);
+        document.getElementById('audioToggleBtn').addEventListener('click', () => sound.toggle());
+    </script>
+</body>
+</html>
